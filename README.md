@@ -9,3 +9,29 @@ Experiments are tracked with MLflow on Databricks Free Edition.
 5. When you run a notebook for the first time, Colab asks for secret access. Click **Grant access**. Colab asks this once for each notebook.
 
 > Never paste the token directly into code or commit it to GitHub.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## TODO
+- [ ] Re-run `6_XGBoost_with_hyperparameter_tuning.ipynb` (slow, ~1 hr+). Reference result: ~78%
+- [ ] Re-run `8_SVM_with_hyperparameter_tuning.ipynb` (slow, ~3.5 hrs). Reference result: ~83%
+- [ ] Add confusion matrix images for these once re-run
