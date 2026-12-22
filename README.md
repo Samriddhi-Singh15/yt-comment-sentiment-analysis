@@ -32,6 +32,16 @@ Experiments are tracked with MLflow on Databricks Free Edition.
 
 
 ## TODO
-- [ ] Re-run `6_XGBoost_with_hyperparameter_tuning.ipynb` (slow, ~1 hr+). Reference result: ~78%
-- [ ] Re-run `8_SVM_with_hyperparameter_tuning.ipynb` (slow, ~3.5 hrs). Reference result: ~83%
-- [ ] Add confusion matrix images for these once re-run
+Unless noted, saved outputs in notebooks 6-13 are from the reference run, not mine.
+
+Fast:
+- [ ] `11_Naive_Bayes` (~1 sec), reference ~67%
+- [ ] `9_Logistic_Regression` (under 1 min), reference ~78%
+- [ ] `7_LightGBM` (~2 min), reference ~91%, likely inflated by SMOTE before the split
+- [ ] `12_Random_Forest` (~4 min), reference ~71%
+- [ ] `10_KNN` (~7 min), reference ~59%
+
+Slow:
+- [ ] `6_XGBoost` (1 hr+), my partial run: 3 of 30 trials, best ~78%
+- [ ] `13_LightGBM_detailed` (~3 hrs), reference ~82%
+- [ ] `8_SVM` (~3.5 hrs), reference ~83%
