@@ -46,8 +46,8 @@ stages:
       size: 4104889
     - path: src/model/model_building.py
       hash: md5
-      md5: fd2e5a501601116a3bf8d2b8a59853ff
-      size: 5473
+      md5: 8fc250e7913e52acf98b5ca0e1ff6f95
+      size: 5486
     params:
       params.yaml:
         model_building.learning_rate: 0.09
@@ -64,7 +64,7 @@ stages:
       size: 4119905
     - path: tfidf_vectorizer.pkl
       hash: md5
-      md5: e5d64dde6a7a670fae23b04086fecf18
+      md5: 8d13d6f082fda8316ee41057d20bb556
       size: 384170
   model_evaluation:
     cmd: python src/model/model_evaluation.py
@@ -87,10 +87,21 @@ stages:
       size: 7193
     - path: tfidf_vectorizer.pkl
       hash: md5
-      md5: e5d64dde6a7a670fae23b04086fecf18
+      md5: 8d13d6f082fda8316ee41057d20bb556
       size: 384170
     outs:
     - path: experiment_info.json
       hash: md5
-      md5: 5c2ec13b475f841f7483da2377ca6890
+      md5: e48c8235042c14c4cf6a85031f2e298a
       size: 84
+  model_registration:
+    cmd: python src/model/register_model.py
+    deps:
+    - path: experiment_info.json
+      hash: md5
+      md5: e48c8235042c14c4cf6a85031f2e298a
+      size: 84
+    - path: src/model/register_model.py
+      hash: md5
+      md5: 3f5686df8982938b422858606ebe8066
+      size: 2131
