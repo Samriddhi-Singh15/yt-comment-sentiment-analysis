@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Comment Sentiment",
+  "version": "1.0",
+  "description": "See how people feel in the comments of a YouTube video.",
+  "permissions": ["activeTab"],
+  "host_permissions": [
+    "http://127.0.0.1:5001/*",
+    "https://www.googleapis.com/*"
+  ],
+  "action": { "default_popup": "popup.html" }
+}
