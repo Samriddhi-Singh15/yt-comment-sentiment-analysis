@@ -1,0 +1,36 @@
+name: CI/CD Pipeline
+
+# Run on every push to main. The button on the Actions tab also starts it.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read    # this workflow only needs to read the code
+
+jobs:
+  train-model:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip    # keep downloaded libraries for the next run
+
+      - name: Install libraries
+        run: pip install -r requirements.txt
+
+      # The cleaning step needs these. Stop here if they don't download.
+      - name: Download NLTK word lists
+        run: |
+          python -c "import nltk; assert nltk.download('stopwords') and nltk.download('wordnet')"
+
+      # Runs ingestion, preprocessing and training. No passwords needed.
+      - name: Train the model
+        run: dvc repro model_building
