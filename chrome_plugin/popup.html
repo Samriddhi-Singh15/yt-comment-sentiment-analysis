@@ -1,21 +1,99 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
+  <title>Comment Sentiment</title>
   <style>
-    body { width: 360px; padding: 12px; font-family: sans-serif; }
-    .bar { width: 100%; margin: 6px 0; padding: 0; border: 1px solid #ccc; background: #eee; cursor: pointer; }
-    .fill { height: 10px; }
-    .label { padding: 6px; text-align: left; }
-    #list { max-height: 250px; overflow-y: auto; }
-    #list p { border-bottom: 1px solid #ddd; padding: 6px 0; margin: 0; }
+/* Change the colors here and the whole popup changes */
+:root {
+  --background: #17151f;
+  --card: #252231;
+  --card-hover: #302c40;
+  --text: #f6f3ff;
+  --soft-text: #b3adc6;
+  --positive: #3ddc97;
+  --neutral: #8fa8ff;
+  --negative: #ff6b81;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: 380px;
+  margin: 0;
+  padding: 16px;
+  background: var(--background);
+  color: var(--text);
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+h1 { margin: 0; font-size: 22px; line-height: 1.2; }
+#status { margin: 4px 0 14px; color: var(--soft-text); }
+
+/* The three small numbers at the top */
+#stats { display: flex; gap: 20px; }
+#stats:not(:empty) { margin-bottom: 14px; }
+.stat { color: var(--soft-text); font-size: 13px; }
+.stat b { color: var(--text); font-size: 16px; }
+
+/* Each group is a bar plus its hidden list of comments */
+.group { margin-top: 8px; border-radius: 12px; background: var(--card); overflow: hidden; }
+.positive { --color: var(--positive); }
+.neutral { --color: var(--neutral); }
+.negative { --color: var(--negative); }
+
+.bar {
+  display: block;
+  width: 100%;
+  padding: 10px 14px 13px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bar:hover { background: var(--card-hover); }
+.bar:focus-visible { outline: 2px solid var(--color); outline-offset: -2px; border-radius: 12px; }
+
+.label { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.name { font-weight: 600; font-size: 15px; }
+.count { flex: 1; color: var(--soft-text); font-size: 13px; }
+.percent { color: var(--color); font-size: 20px; font-weight: 700; line-height: 1; }
+
+/* The little arrow that turns when a group is open */
+.arrow {
+  width: 8px;
+  height: 8px;
+  margin: 0 2px 0 4px;
+  border: solid var(--soft-text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+.open .arrow { transform: rotate(45deg); }
+
+.track { height: 10px; border-radius: 5px; background: var(--background); overflow: hidden; }
+.fill { height: 100%; border-radius: 5px; background: var(--color); animation: grow 0.7s ease-out; }
+@keyframes grow { from { width: 0; } }
+
+/* The comments inside a group */
+.list { display: none; max-height: 230px; padding: 0 14px 6px; overflow-y: auto; scrollbar-color: var(--soft-text) transparent; scrollbar-width: thin; }
+.open .list { display: block; }
+.comment { padding: 10px 0; border-top: 1px solid var(--card-hover); }
+.comment p { margin: 0 0 3px; overflow-wrap: anywhere; white-space: pre-line; }
+.comment small { color: var(--soft-text); font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
   </style>
 </head>
 <body>
-  <h3>Comment Sentiment</h3>
-  <p id="status">Starting...</p>
+  <h1 id="title">Comment Sentiment</h1>
+  <p id="status" role="status">Starting...</p>
+  <div id="stats"></div>
   <div id="bars"></div>
-  <div id="list"></div>
   <script src="config.js"></script>
   <script src="popup.js"></script>
 </body>
