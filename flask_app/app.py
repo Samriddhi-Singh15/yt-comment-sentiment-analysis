@@ -1,9 +1,9 @@
+import os
 import re
 import pickle
 
 import mlflow
 import nltk
-import pandas as pd
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -19,6 +19,7 @@ CORS(app)  # lets the Chrome plugin talk to this app
 
 stop_words = set(stopwords.words("english")) - {"not", "but", "however", "no", "yet"}
 lemmatizer = WordNetLemmatizer()
+lemmatizer.lemmatize("ready")  # open the big word list now, so the first visitor doesn't wait
 
 
 def preprocess_comment(comment):
@@ -45,7 +46,7 @@ def load_model_and_vectorizer(model_name, alias):
 
 model, vectorizer = load_model_and_vectorizer(
     "workspace.default.yt_chrome_plugin_model",
-    "staging",
+    os.getenv("MODEL_ALIAS", "production"),  # the CI tests use "staging"
 )
 
 
@@ -63,8 +64,8 @@ def predict():
 
     cleaned = [preprocess_comment(comment) for comment in comments]
     numbers = vectorizer.transform(cleaned)
-    table = pd.DataFrame(numbers.toarray(), columns=vectorizer.get_feature_names_out())
-    predictions = model.predict(table)
+    # Give LightGBM the numbers directly. A full table would be mostly zeros and waste memory.
+    predictions = model.get_raw_model().predict(numbers)
 
     return jsonify([
         {"comment": comment, "sentiment": int(sentiment)}

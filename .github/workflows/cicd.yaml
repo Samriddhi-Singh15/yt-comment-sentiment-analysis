@@ -7,6 +7,9 @@ on:
     branches: [main]
     paths:
       - src/**
+      - flask_app/**
+      - scripts/**
+      - tests/**
       - params.yaml
       - dvc.yaml
       - requirements.txt
@@ -16,9 +19,15 @@ on:
 permissions:
   contents: read    # this workflow only needs to read the code
 
+# One run at a time, so two runs never mix up the "staging" model.
+concurrency: cicd
+
 jobs:
   train-model:
     runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
 
     steps:
       - name: Get the code
@@ -31,7 +40,7 @@ jobs:
           cache: pip    # keep downloaded libraries for the next run
 
       - name: Install libraries
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt pytest==9.2.0
 
       # The cleaning step needs these. Stop here if they don't download.
       - name: Download NLTK word lists
@@ -40,7 +49,13 @@ jobs:
 
       # Train, evaluate, then register the model in Databricks.
       - name: Run the full pipeline
-        env:
-          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: dvc repro
+
+      # If any test fails, the run stops here and the live model stays the same.
+      - name: Test the new model and the API
+        env:
+          MODEL_ALIAS: staging
+        run: python -m pytest -s tests
+
+      - name: Promote the model to production
+        run: python scripts/promote_model.py
