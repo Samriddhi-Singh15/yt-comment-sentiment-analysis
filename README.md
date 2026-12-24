@@ -10,8 +10,25 @@ Experiments are tracked with MLflow on Databricks Free Edition.
 
 > Never paste the token directly into code or commit it to GitHub.
 
+# YouTube Comment Sentiment
 
+A Chrome plugin that shows how people feel in the comments of a YouTube video.
 
+It shows the share of positive, neutral and negative comments, a score out of 10, the mood over time, and the most common words.
+
+## Install the plugin
+
+1. On this page, click **Code → Download ZIP** and unzip it.
+2. Get a free **YouTube Data API v3** key from [Google Cloud Console](https://console.cloud.google.com/).
+3. In the `chrome_plugin` folder, make a file called `config.js` with your key:
+   ```javascript
+   const API_KEY = "your-key-here";
+   ```
+4. Open `chrome://extensions` and turn on **Developer mode**.
+5. Click **Load unpacked** and choose the `chrome_plugin` folder.
+6. Open a YouTube video and click the plugin.
+
+> The plugin needs the Flask API to be running. For now it runs only on my computer, and online deployment is coming next.
 
 
 
