@@ -28,7 +28,7 @@ It shows the share of positive, neutral and negative comments, a score out of 10
 5. Click **Load unpacked** and choose the `chrome_plugin` folder.
 6. Open a YouTube video and click the plugin.
 
-> The plugin needs the Flask API to be running. For now it runs only on my computer, and online deployment is coming next.
+> The Flask API runs online on Render's free plan. It sleeps when nobody uses it, so the first try can take about 3 minutes.
 
 
 

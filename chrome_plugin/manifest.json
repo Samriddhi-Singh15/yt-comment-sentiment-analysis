@@ -5,7 +5,7 @@
   "description": "See how people feel in the comments of a YouTube video.",
   "permissions": ["activeTab"],
   "host_permissions": [
-    "http://127.0.0.1:5001/*",
+    "https://yt-comment-sentiment-analysis-jnnl.onrender.com/*",
     "https://www.googleapis.com/*"
   ],
   "action": { "default_popup": "popup.html" }

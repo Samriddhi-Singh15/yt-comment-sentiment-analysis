@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:5001/predict"; // the waiter (Flask)
+const API_URL = "https://yt-comment-sentiment-analysis-jnnl.onrender.com/predict"; // the waiter (Flask)
 const MAX_COMMENTS = 500;
 
 const GROUPS = [
@@ -70,18 +70,20 @@ async function getComments(videoId) {
 
 // Send the comments to Flask and get the answers
 async function getSentiments(comments) {
-  let response;
+  let answers;
   try {
-    response = await fetch(API_URL, {
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ comments: comments.map((comment) => comment.text) }),
     });
+    if (!response.ok) throw new Error(`Status ${response.status}`);
+    answers = await response.json();
   } catch (error) {
-    throw new Error("Flask is not running. Start it with: python flask_app/app.py");
+    // The free server sleeps when nobody uses it, and needs time to wake up
+    console.error(error);
+    throw new Error("The online app may be waking up. Wait 3 minutes, then open me again.");
   }
-  if (!response.ok) throw new Error("Flask had a problem. Check its terminal.");
-  const answers = await response.json();
 
   // Flask answers in the same order, so answer 1 belongs to comment 1
   return comments.map((comment, i) => ({ ...comment, sentiment: answers[i].sentiment }));
