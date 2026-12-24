@@ -1,0 +1,6 @@
+# Keep everything out of the image, so secrets like .env never get in
+*
+
+# Let in only what the app needs
+!flask_app/app.py
+!flask_app/requirements.txt
