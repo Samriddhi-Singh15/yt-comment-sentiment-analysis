@@ -14,18 +14,30 @@
   --positive: #3ddc97;
   --neutral: #8fa8ff;
   --negative: #ff6b81;
+  --trend: #ffc857;
 }
 
 * { box-sizing: border-box; }
 
+html { overflow: hidden; color-scheme: dark; }
+
+/* 600px is the tallest popup Chrome allows, after that it scrolls */
 body {
   width: 380px;
+  max-height: 600px;
+  overflow-y: auto;
+  scrollbar-width: thin;
   margin: 0;
   padding: 16px;
   background: var(--background);
   color: var(--text);
   font: 14px/1.45 system-ui, sans-serif;
 }
+
+/* The mood on the left, the score on the right */
+header { display: flex; align-items: baseline; justify-content: space-between; }
+#score { color: var(--soft-text); font-size: 14px; }
+#score b { color: var(--text); font-size: 26px; line-height: 1; }
 
 h1 { margin: 0; font-size: 22px; line-height: 1.2; }
 #status { margin: 4px 0 14px; color: var(--soft-text); }
@@ -84,16 +96,48 @@ h1 { margin: 0; font-size: 22px; line-height: 1.2; }
 .comment p { margin: 0 0 3px; overflow-wrap: anywhere; white-space: pre-line; }
 .comment small { color: var(--soft-text); font-size: 12px; }
 
+/* The trend and common words boxes */
+.card { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: var(--card); }
+.card[hidden] { display: none; }
+h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+
+/* The trend line */
+#chart svg { display: block; width: 100%; }
+#chart text { fill: var(--soft-text); font-size: 11px; }
+.grid { stroke: var(--soft-text); stroke-opacity: 0.25; }
+.line { fill: none; stroke: var(--trend); stroke-width: 2; stroke-linejoin: round; }
+.dot { fill: var(--trend); stroke: var(--card); stroke-width: 2; }
+.touch { fill: transparent; }
+.point:hover .dot { fill: var(--text); }
+#note { margin: 6px 0 0; color: var(--soft-text); font-size: 12px; }
+
+/* Common words: a word used more is drawn bigger */
+#words { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.word { overflow-wrap: anywhere; }
+.word small { color: var(--soft-text); font-size: 12px; }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
   </style>
 </head>
 <body>
-  <h1 id="title">Comment Sentiment</h1>
+  <header>
+    <h1 id="title">Comment Sentiment</h1>
+    <div id="score"></div>
+  </header>
   <p id="status" role="status">Starting...</p>
   <div id="stats"></div>
   <div id="bars"></div>
+  <section id="trend" class="card" hidden>
+    <h2>Score over time</h2>
+    <div id="chart"></div>
+    <p id="note"></p>
+  </section>
+  <section id="common" class="card" hidden>
+    <h2>Common words</h2>
+    <div id="words"></div>
+  </section>
   <script src="config.js"></script>
   <script src="popup.js"></script>
 </body>

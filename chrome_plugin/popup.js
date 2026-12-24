@@ -8,9 +8,24 @@ const GROUPS = [
 ];
 
 const title = document.getElementById("title");
+const score = document.getElementById("score");
 const statusText = document.getElementById("status");
 const stats = document.getElementById("stats");
 const bars = document.getElementById("bars");
+const trend = document.getElementById("trend");
+const chart = document.getElementById("chart");
+const note = document.getElementById("note");
+const common = document.getElementById("common");
+const words = document.getElementById("words");
+
+// Small words that tell us nothing, so we don't count them
+const SKIP_WORDS = new Set(`the and for you your yours are was were been being this that these those
+  with from have has had not but can could will would should just all any some its it's i'm i've
+  he's she's that's what's there's they're we're you're don't didn't doesn't isn't wasn't can't
+  won't his him her hers she they them their theirs our ours who what when where why how which
+  than then there here about into out over also too very more most much many one get got did does
+  doing because while only even still after before being other such own same again through
+  off down between both each few`.split(/\s+/));
 
 // Find the video ID in the link, like youtube.com/watch?v=THIS_PART
 function getVideoId(link) {
@@ -44,6 +59,7 @@ async function getComments(videoId) {
         text: info.textDisplay,
         author: info.authorDisplayName,
         likes: info.likeCount,
+        date: new Date(info.publishedAt),
       });
     }
     pageToken = data.nextPageToken;
@@ -85,6 +101,17 @@ function drawTitle(results) {
   const biggest = Math.max(...counts);
   const winners = GROUPS.filter((group, i) => counts[i] === biggest);
   title.textContent = winners.length === 1 ? `Mostly ${winners[0].name.toLowerCase()}` : "Mixed feelings";
+}
+
+// Score out of 10: all negative is 0, all neutral is 5, all positive is 10
+function getScore(results) {
+  const sum = results.reduce((total, result) => total + result.sentiment, 0);
+  const average = sum / results.length; // between -1 and 1
+  return ((average + 1) / 2) * 10;
+}
+
+function drawScore(results) {
+  score.append(make("b", "", getScore(results).toFixed(1)), " / 10");
 }
 
 // The three small numbers under the title
@@ -156,6 +183,99 @@ function drawBars(results) {
   }
 }
 
+// Put comments in date order, then cut them into equal groups (at most 8)
+function getTimeGroups(results) {
+  const sorted = [...results].sort((a, b) => a.date - b.date);
+  const count = Math.min(8, Math.floor(sorted.length / 5)); // at least 5 comments in each
+  const groups = [];
+  for (let i = 0; i < count; i++) {
+    const start = Math.round((i * sorted.length) / count);
+    const end = Math.round(((i + 1) * sorted.length) / count);
+    groups.push(sorted.slice(start, end));
+  }
+  return groups;
+}
+
+function showDate(date) {
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// The line chart: one dot for the score of each time group
+function drawTrend(results) {
+  const groups = getTimeGroups(results);
+  if (groups.length < 2) return; // too few comments for a line
+
+  const width = 320;
+  const step = (width - 44) / (groups.length - 1);
+  const points = groups.map((group, i) => {
+    const value = getScore(group);
+    const from = showDate(group[0].date);
+    const to = showDate(group[group.length - 1].date);
+    const dates = from === to ? from : `${from} to ${to}`;
+    return {
+      x: 32 + i * step,
+      y: 100 - value * 9, // score 0 is at the bottom, 10 is at the top
+      text: `${dates}: ${value.toFixed(1)} from ${group.length} comments`,
+    };
+  });
+
+  const grid = [0, 5, 10].map((value) => {
+    const y = 100 - value * 9;
+    return `<line class="grid" x1="24" x2="${width}" y1="${y}" y2="${y}"/>
+      <text x="16" y="${y + 4}" text-anchor="end">${value}</text>`;
+  });
+  const dots = points.map((point) => `<g class="point">
+      <rect class="touch" x="${point.x - step / 2}" y="0" width="${step}" height="110"/>
+      <circle class="dot" cx="${point.x}" cy="${point.y}" r="5"/>
+    </g>`);
+  const line = points.map((point) => `${point.x},${point.y}`).join(" ");
+
+  // Only our own numbers go in here, never comment text, so innerHTML is safe
+  chart.innerHTML = `<svg viewBox="0 0 ${width} 110" role="img">
+    ${grid.join("")}<polyline class="line" points="${line}"/>${dots.join("")}</svg>`;
+  chart.firstChild.setAttribute("aria-label", points.map((point) => point.text).join("; "));
+
+  // Point at a dot to see its dates and score
+  const help = "Oldest to newest. Point at a dot for its dates.";
+  note.textContent = help;
+  chart.querySelectorAll(".point").forEach((dot, i) => {
+    dot.addEventListener("mouseenter", () => { note.textContent = points[i].text; });
+  });
+  chart.addEventListener("mouseleave", () => { note.textContent = help; });
+  trend.hidden = false;
+}
+
+// Count how many comments use each word, and keep the top 12
+function getCommonWords(results) {
+  const counts = new Map();
+  for (const result of results) {
+    const text = result.text.toLowerCase().replaceAll("’", "'").replace(/https?:\S+/g, "");
+    const found = text.match(/[\p{L}\p{M}]+(?:'[\p{L}\p{M}]+)*/gu) || []; // letters in any language
+    for (const word of new Set(found)) { // a Set, so one comment counts a word once
+      if (word.length < 3 || SKIP_WORDS.has(word)) continue;
+      counts.set(word, (counts.get(word) || 0) + 1);
+    }
+  }
+  return [...counts]
+    .filter(([word, count]) => count > 1)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 12);
+}
+
+function drawWords(results) {
+  const top = getCommonWords(results);
+  if (top.length === 0) return;
+
+  const biggest = top[0][1];
+  for (const [word, count] of top) {
+    const item = make("span", "word", `${word} `);
+    item.style.fontSize = `${13 + (count / biggest) * 11}px`;
+    item.appendChild(make("small", "", count));
+    words.appendChild(item);
+  }
+  common.hidden = false;
+}
+
 async function main() {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -176,8 +296,11 @@ async function main() {
     const results = await getSentiments(comments);
     statusText.textContent = "Click a bar to read its comments, most liked first.";
     drawTitle(results);
+    drawScore(results);
     drawStats(results);
     drawBars(results);
+    drawTrend(results);
+    drawWords(results);
   } catch (error) {
     statusText.textContent = error.message;
   }
