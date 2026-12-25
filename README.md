@@ -140,4 +140,3 @@ Dockerfile           builds the API container
 
 This started as a CampusX course project built on AWS. I rebuilt it on free tools and designed my own plugin interface. The saved outputs in many notebooks, including 7 to 17, are from the course's reference run. The numbers in the tables above come from the pipeline in this repo and a baseline re-run on the same test split. Data: [Reddit sentiment dataset](https://github.com/Himanshu-1703/reddit-sentiment-analysis).
 
-- [ ] `8_SVM` (~3.5 hrs), reference ~83%
